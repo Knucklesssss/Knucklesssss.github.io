@@ -137,14 +137,14 @@ pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px
 <div class="grp"><span class="lab" id="ld">難度</span><div class="seg" id="diff" role="group" aria-labelledby="ld"><button type="button" data-h="0">普通</button><button type="button" data-h="1">困難</button></div></div>
 <label class="chk"><input type="checkbox" id="elite">算進菁英挑戰獎金（<span id="eamt">5 萬</span>）</label>
 </div>
-<p class="exl" id="exline">下面是範例，數字是普通模式的。<button class="lnk" id="clear2" type="button">清空範例，開始填我的</button></p>
+<p class="exl" id="exline">下面是範例：一場真實偵查的規劃板（2026 年 7 月上線第一週，普通模式）。名稱是從英文翻的，遊戲裡的寫法可能不同；星標是示範用的。<button class="lnk" id="clear2" type="button">清空範例，開始填我的</button></p>
 <div class="list" id="items"></div>
 <p class="undo" id="undobar" hidden><span id="undomsg"></span><button class="lnk" id="undo" type="button">復原</button></p>
 <div class="acts"><button class="btn add" id="add" type="button">＋ 新增一件</button><button class="btn ghost" id="clear" type="button">清空全部</button><button class="btn ghost" id="loadex" type="button">載入範例</button></div>
 </section>
 </div></main>
 <footer class="band foot"><div class="in">
-<p>背包佔比與金額範圍參考 <a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7">GTABoom 的次要目標指南</a>（英文網站，2026 年 8 月）。星標獎金與菁英挑戰獎金：普通各 5 萬，困難各 10 萬。</p>
+<p>背包佔比與金額範圍參考 <a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7">GTABoom 的次要目標指南</a>（英文網站，2026 年 8 月）；範例的物品與金額取自 <a href="https://beebom.com/gta-online-kortz-center-heist-targets/">Beebom 記錄的規劃板</a>（英文網站，2026 年 7 月），金庫裡標價 75–85 萬的四幅畫後來的實測都沒出現這種價格，所以沒有放進來。星標獎金與菁英挑戰獎金：普通各 5 萬，困難各 10 萬。</p>
 </div></footer>
 <script>
 {
@@ -155,16 +155,17 @@ const num=t=>{const n=parseInt(String(t).replace(/[^\d]/g,''),10);return Number.
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let seq=0;
 const nid=()=>'i'+Date.now().toString(36)+(seq++);
-const EX=[['卸貨區貨物',3,122500],['銀色花斑馬（玻璃櫃）',3,95000,1],['維納斯雕像（樓上那間）',3,120000,0,1],['生育女神像',2,62000],['科卡爾手鐲',1,29000,1],['裝飾藝術圓環',1,34000],['古董戒指',1,35000],['一幅畫',5,110000,1]];
+const EX=[['拜占庭圓環',1,29000],['科卡爾裝飾彩蛋',2,54000],['勿忘不死骷髏（祖母綠）',3,77500],['科卡爾戒指',1,31000],['法老手環',1,31000],['裝飾藝術戒指',1,34000],['古董指環',1,35000],['古董戒指',1,34000],['生育女神像（象牙）',2,62000],['《公爵夫人》',5,105000,1],['《橙色迷戀》',5,107500],['《酋長》',5,110000],['《你看見我了嗎》',5,105000],['科卡爾手鐲',1,29000,1],['科卡爾魔法彩蛋',2,52000],['珍珠白安達魯西亞馬',3,95000,1],['科卡爾寶石項圈（坦桑石）',3,97500],['《滾開》',5,115000],['《完蛋了》',5,120000],['阿爾吉農的維納斯（象牙）',3,120000,0,1],['黃托帕石',3,107500,0,1],['隕石碎片',2,84000,0,1],['生育女神像（青銅）',2,88000,0,1],['《大繞回》',5,145000,0,1],['《別放棄這些藍圖》',5,150000,0,1]];
 const example=()=>EX.map(([name,size,v,star,two])=>({id:nid(),name,size,v,star:!!star,two:!!two}));
 let st=null;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||typeof st!=='object'||!Array.isArray(st.items))st={p:1,hard:false,elite:true,ex:true,items:example()};
+if(st.ex)st.items=example();
 st.p=Math.min(4,Math.max(1,Math.round(+st.p)||1));
 st.items=st.items.filter(i=>i&&SZ.includes(+i.size)).map(i=>({id:nid(),name:String(i.name||''),size:+i.size,v:Math.max(0,num(i.v)),star:!!i.star,two:!!i.two}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const nm=i=>i.name.trim()||`${i.size*10}% 的物品`;
-const lab=i=>Array.from(i.name.trim())[0]||String(i.size*10);
+const lab=i=>(i.name.match(/[\p{L}\p{N}]/u)||[String(i.size*10)])[0];
 const why=i=>i.two&&st.p<2?'要兩人，單人拿不到':i.v>0?'':'還沒填金額';
 //<solve>
 const solve=(list,P,forced)=>{
