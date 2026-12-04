@@ -46,6 +46,9 @@ h2{margin:0;font-size:17px;font-weight:900;line-height:1.3}
 .cat{position:relative;display:flex;flex-direction:column;gap:2px;min-height:92px;padding:10px 12px 12px 14px;border:1.5px solid var(--line);border-left:5px solid var(--ink);border-radius:3px 10px 10px 3px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
 .cat:hover{border-color:var(--ink)}
 .cat:active{transform:translateY(1px)}
+.cat,.pi{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cat.full{background:var(--pick)}
+.cat.full .pct{color:var(--warn)}
 .cat b{font-size:18px;line-height:1.25;font-weight:900}
 .cat small{font-size:13px;line-height:1.35;color:var(--mut)}
 .share{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
@@ -139,12 +142,13 @@ pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px
 <div class="grp"><span class="lab" id="lp">人數</span><div class="seg" id="players" role="group" aria-labelledby="lp"><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="4">4</button></div></div>
 <div class="grp"><span class="lab" id="ld">難度</span><div class="seg" id="diff" role="group" aria-labelledby="ld"><button type="button" data-h="0">普通</button><button type="button" data-h="1">困難</button></div></div>
 <label class="chk"><input type="checkbox" id="elite">算進菁英挑戰獎金（<span id="eamt">5 萬</span>）</label>
+<label class="chk" id="awakebox" hidden><input type="checkbox" id="awake"><span id="awaket">螢幕保持亮著</span></label>
 </div>
 <p class="exl" id="exline" hidden>現在是範例：一場真實偵查（2026 年 7 月，普通模式），★ 是示範用的。<button class="lnk" id="clear2" type="button">清空，換我的</button></p>
 <div class="sec">
 <h2>拍到一件，點它的種類</h2>
 <div class="cats" id="cats"></div>
-<p class="hint">主目標那幅畫不佔背包，不用點。沒做玻璃切割器前置，玻璃櫃裡的不用點。分不出種類？<a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7#secondary-loot-locations" target="_blank" rel="noopener">看各種類的照片</a></p>
+<p class="hint">點多了，在種類上按右鍵減一件（手機點下面的「刪除這件」）。主目標那幅畫不佔背包，不用點。沒做玻璃切割器前置，玻璃櫃裡的不用點。分不出種類？<a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7#secondary-loot-locations" target="_blank" rel="noopener">看各種類的照片</a></p>
 </div>
 <div class="sec" id="upbox" hidden>
 <h2>樓上那間（要兩人開門）</h2>
@@ -153,7 +157,7 @@ pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px
 <div class="ed" id="ed" hidden></div>
 <div class="sec" id="pbox" hidden>
 <h2 id="pcount"></h2>
-<p class="hint" style="margin:0 0 10px">點一件可以改金額或 ★。有數字的要拿，數字是第幾個人的背包。</p>
+<p class="hint" style="margin:0 0 10px">點一件可以改金額或 ★，按右鍵刪掉。有數字的要拿，數字是第幾個人的背包。</p>
 <div class="picked" id="picked"></div>
 </div>
 <p class="undo" id="undobar" hidden><span id="undomsg"></span><button class="lnk" id="undo" type="button">復原</button></p>
@@ -202,6 +206,8 @@ const CATS={
 };
 const ORD=Object.keys(CATS);
 const vals=c=>{const k=CATS[c],a=[];for(let v=k.lo;v<=k.hi;v+=k.st)a.push(v);return a};
+// how many of one type p bags can hold; more of that type could never be carried
+const cap=(c,p)=>Math.floor(p*10/CATS[c].s);
 // A real launch-week scope out (Beebom): [type, value, buyer's request]
 const EX=[['ring',29000],['idol',54000],['case',77500],['ring',31000],['ring',31000],['ring',34000],['ring',35000],['ring',34000],['idol',62000],['paint',105000,1],['paint',107500],['paint',110000],['paint',105000],['ring',29000,1],['idol',52000],['case',95000,1],['case',97500],['paint',115000],['paint',120000],['up_case',120000],['up_case',107500],['up_idol',84000],['up_idol',88000],['up_paint',145000],['up_paint',150000]];
 const solve=(list,P,forced)=>{
@@ -269,7 +275,7 @@ const upr=ORD.filter(c=>CATS[c].up).map(per);
 $('tipu').textContent=`${wan(Math.min(...upr.map(x=>x[0])))}–${wan(Math.max(...upr.map(x=>x[1])))} 萬`;
 // same type, value and request in one bag collapse into one line
 const groups=b=>{const g=new Map();for(const x of [...b].sort((p,q)=>ORD.indexOf(p.c)-ORD.indexOf(q.c)||q.v-p.v)){const k=`${x.c}|${x.set?x.v:'-'}|${x.star}`;const e=g.get(k);if(e)e.n++;else g.set(k,{x,n:1})}return[...g.values()]};
-let spare=new Set();
+let spare=new Set(),note='';
 const vtext=(x,n)=>x.set?(n>1?'各 ':'')+fmt(x.v):spare.has(x.c)?'挑最貴的':'約 '+fmt(x.v);
 const edit=()=>{
   const i=st.items.find(x=>x.id===sel),ed=$('ed');
@@ -277,7 +283,7 @@ const edit=()=>{
   if(!i){ed.innerHTML='';return}
   const k=CATS[i.c],vs=vals(i.c),off=i.v!=null&&!vs.includes(i.v);
   ed.innerHTML=`<p class="edh">${chip(i.c)}<b>第 ${st.items.indexOf(i)+1} 件：${nm(i.c)}</b></p>`
-    +`<p class="hint">${i.v==null?`遊戲顯示多少就點多少。不點也行，先用平均 ${fmt(k.def)} 算。`:off?`現在是 <b class="num">${fmt(i.v)}</b>。`:'遊戲顯示多少就點多少。'}</p>`
+    +`<p class="hint${note?' warn':''}">${note||(i.v==null?`遊戲顯示多少就點多少。不點也行，先用平均 ${fmt(k.def)} 算。`:off?`現在是 <b class="num">${fmt(i.v)}</b>。`:'遊戲顯示多少就點多少。')}</p>`
     +`<div class="vals" role="group" aria-label="金額">${vs.map(v=>`<button type="button" class="v num" data-act="v" data-v="${v}" data-key="v${v}" aria-pressed="${i.v===v}">${fmt(v)}</button>`).join('')}</div>`
     +`<div class="acts"><button type="button" class="btn ghost" data-act="d" data-d="-500" data-key="dm" aria-label="金額減 500">−500</button><button type="button" class="btn ghost" data-act="d" data-d="500" data-key="dp" aria-label="金額加 500">＋500</button><button type="button" class="tog star" data-act="star" data-key="star" aria-pressed="${i.star}">★ 買家要的</button><button type="button" class="del" data-act="del" data-key="del">刪除這件</button></div>`;
 };
@@ -324,21 +330,31 @@ const render=()=>{
   $('elite').checked=st.elite;$('eamt').textContent=st.hard?'10 萬':'5 萬';
   $('upbox').hidden=st.p<2;$('exline').hidden=!st.ex;$('loadex').hidden=st.ex;
   for(const c of ORD){
-    const n=st.items.filter(i=>i.c===c).length,el=$('cnt-'+c);
+    const n=st.items.filter(i=>i.c===c).length,el=$('cnt-'+c),t=el.parentNode,full=n>=cap(c,st.p);
     el.textContent=n;el.hidden=!n;
-    el.parentNode.setAttribute('aria-label',`加一件${nm(c)}，佔背包 ${CATS[c].s*10}%${n?`，已點 ${n} 件`:''}`);
+    t.classList.toggle('full',full);
+    t.querySelector('.pct').textContent=full?'已滿':CATS[c].s*10+'%';
+    t.setAttribute('aria-label',full?`${nm(c)}已點 ${n} 件，滿了`:`加一件${nm(c)}，佔背包 ${CATS[c].s*10}%${n?`，已點 ${n} 件`:''}`);
   }
   const bagOf=new Map();r.plan.bags.forEach((b,k)=>b.forEach(x=>bagOf.set(x.id,k+1)));
   edit();list(bagOf);result(r);
 };
 // re-rendering replaces buttons, so put keyboard focus back on the one with the same key
 const keep=f=>{const a=document.activeElement,k=a&&a.dataset?a.dataset.key:'';f();if(k){const el=document.querySelector(`[data-key="${k}"]`);if(el&&el!==document.activeElement)el.focus({preventScroll:true})}};
-const upd=()=>{save();keep(render)};
+const upd=()=>{note='';save();keep(render)};
 const show=()=>$('ed').scrollIntoView({block:'nearest',behavior:smooth()});
 let undo=null,ut=0;
 const snap=msg=>{undo=JSON.stringify({items:st.items,ex:st.ex});$('undomsg').textContent=msg;$('undobar').hidden=false;clearTimeout(ut);ut=setTimeout(()=>{$('undobar').hidden=true},15000)};
 const clearEx=()=>{if(st.ex){snap('已清掉範例。');st.items=[];st.ex=false;sel=null}};
-const add=e=>{const b=e.target.closest('.cat');if(!b)return;clearEx();const i={id:nid(),c:b.dataset.c,v:null,star:false};st.items.push(i);sel=i.id;upd();show()};
+const add=e=>{
+  const b=e.target.closest('.cat');if(!b)return;clearEx();
+  const c=b.dataset.c,same=st.items.filter(i=>i.c===c),m=cap(c,st.p);
+  // full: open the cheapest of that type instead, so a pricier find just replaces its value
+  if(same.length>=m){sel=same.sort((p,q)=>p.star-q.star||(p.v??CATS[c].def)-(q.v??CATS[c].def))[0].id;note=`${nm(c)}每件佔 ${CATS[c].s*10}%，${st.p} 個人最多裝 ${m} 件，已經點滿了。看到更貴的，直接點新金額，會改掉這件最便宜的。`;keep(render);show();return}
+  const i={id:nid(),c,v:null,star:false};st.items.push(i);sel=i.id;upd();show();
+};
+// one piece goes away (delete button or right-click), undoable
+const drop=i=>{const n=st.items.indexOf(i);snap(`已刪除第 ${n+1} 件（${nm(i.c)}）。`);st.items.splice(n,1);if(sel===i.id)sel=(st.items[n]||st.items[n-1]||{}).id||null;st.ex=false;upd()};
 $('cats').addEventListener('click',add);
 $('ups').addEventListener('click',add);
 $('ed').addEventListener('click',e=>{
@@ -347,11 +363,24 @@ $('ed').addEventListener('click',e=>{
   if(a==='v')i.v=+b.dataset.v;
   else if(a==='d')i.v=Math.max(500,(i.v==null?CATS[i.c].def:i.v)+ +b.dataset.d);
   else if(a==='star')i.star=!i.star;
-  else if(a==='del'){const n=st.items.indexOf(i);snap(`已刪除第 ${n+1} 件。`);st.items.splice(n,1);sel=(st.items[n]||st.items[n-1]||{}).id||null}
+  else if(a==='del')return drop(i);
   else return;
   st.ex=false;upd();
 });
-$('picked').addEventListener('click',e=>{const b=e.target.closest('.pi');if(!b)return;sel=b.dataset.id;keep(render);show()});
+$('picked').addEventListener('click',e=>{const b=e.target.closest('.pi');if(!b)return;sel=b.dataset.id;note='';keep(render);show()});
+// right-click (long press on Android) takes one away instead of opening the browser menu: the newest of a type, or the piece itself
+const menu=e=>{const t=e.target.closest('.cat,.pi');if(!t)return;e.preventDefault();const i=t.dataset.id?st.items.find(x=>x.id===t.dataset.id):st.items.findLast(x=>x.c===t.dataset.c);if(i)drop(i)};
+for(const id of['cats','ups','picked'])$(id).addEventListener('contextmenu',menu);
+// phones dim and lock between photos during the scope out; a wake lock keeps the screen on while the page is showing
+let wl=null;
+const wake=async()=>{
+  if(!$('awake').checked||wl||document.hidden)return;
+  try{wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null};if(!$('awake').checked)wl.release()}
+  catch(e){$('awake').checked=false;$('awake').disabled=true;$('awaket').textContent='螢幕保持亮著（這裡不支援）'}
+};
+$('awakebox').hidden=!('wakeLock' in navigator&&matchMedia('(pointer:coarse)').matches);
+$('awake').addEventListener('change',()=>{if(wl&&!$('awake').checked)wl.release();else wake()});
+document.addEventListener('visibilitychange',wake);
 $('players').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.p=+b.dataset.p;upd()});
 $('diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.hard=b.dataset.h==='1';upd()});
 $('elite').addEventListener('change',e=>{st.elite=e.target.checked;upd()});
