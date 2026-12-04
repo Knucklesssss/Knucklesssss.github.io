@@ -68,7 +68,7 @@ h2{margin:0;font-size:17px;font-weight:900;line-height:1.3}
 .picked{display:flex;flex-wrap:wrap;gap:8px}
 .pi{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 9px 0 7px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .pi .num{font-size:18px;font-weight:600}
-.pi.in{border-color:var(--ink)}
+.pi.take{border-color:var(--ink)}
 .pi.off{opacity:.6}
 .pi[aria-current=true]{background:var(--pick);box-shadow:0 0 0 2px var(--ink)}
 .u{color:var(--mut)}
@@ -293,7 +293,7 @@ const list=bagOf=>{
   $('picked').innerHTML=st.items.map((i,n)=>{
     const off=!!CATS[i.c].up&&st.p<2,b=bagOf.get(i.id);
     const say=`第 ${n+1} 件，${nm(i.c)}，${i.v!=null?fmt(i.v):'沒選金額'}${i.star?'，買家要的':''}${off?'，要兩人才拿得到':b?`，放第 ${b} 人的背包`:'，不拿'}`;
-    return`<button type="button" class="pi${off?' off':''}${b?' in':''}" data-id="${i.id}" data-key="p${n}" aria-current="${i.id===sel}" aria-label="${say}">${chip(i.c)}<span class="num${i.v==null?' u':''}">${i.v!=null?fmt(i.v):'約 '+fmt(CATS[i.c].def)}</span>${i.star?'<span class="st">★</span>':''}${off?'<span class="why">要兩人</span>':b?`<span class="tag num">${b}</span>`:''}</button>`;
+    return`<button type="button" class="pi${off?' off':''}${b?' take':''}" data-id="${i.id}" data-key="p${n}" aria-current="${i.id===sel}" aria-label="${say}">${chip(i.c)}<span class="num${i.v==null?' u':''}">${i.v!=null?fmt(i.v):'約 '+fmt(CATS[i.c].def)}</span>${i.star?'<span class="st">★</span>':''}${off?'<span class="why">要兩人</span>':b?`<span class="tag num">${b}</span>`:''}</button>`;
   }).join('');
 };
 const result=r=>{
