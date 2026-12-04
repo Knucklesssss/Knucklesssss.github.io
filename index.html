@@ -8,27 +8,85 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
-/* VOICE everyday game tool for a heist crew: compact, plain words, figures first
-   IDEA the crew's loot duffels laid open on the Kortz Center's travertine, packed for you
-   PICTURE one duffel per player with ten compartments; each item a block coloured by how much bag it takes; the take above in cash green
-   COLOUR white ground (night #151412), travertine #ddd5c5 fields, ink #1c1b19; bag sizes gold, ivory, sapphire, oil red; cash green #1d7f46
+/* VOICE everyday game tool for a heist crew: plain words, figures first, nothing to type
+   IDEA the Kortz Center's own wall labels: each loot type is a placard you tap during the scope out, and tapped types get the gallery's red sold dot
+   PICTURE placards with a ten-slot strip showing how much bag the type takes; the crew's duffels packed below, the take in cash green
+   COLOUR white ground (night #151412), travertine #ddd5c5 fields, ink #1c1b19; bag sizes gold, ivory, sapphire, oil red; cash green #1d7f46; sold-dot red #d42a35
    TYPE Barlow Condensed 700 for figures, like the game's condensed HUD + Noto Sans TC for words
-   LAYOUT laptop: stone title band, packed bags sticky on the left beside the item list copied from the planning board; phone: title, bags, slim sticky total, list */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#151412);--ink:light-dark(#1c1b19,#eeeae2);--mut:light-dark(#5d584f,#aaa498);--stone:light-dark(#ddd5c5,#2a2620);--line:light-dark(#d3ccbf,#3d3830);--cash:light-dark(#1d7f46,#58c98a);--warn:light-dark(#a3283a,#ff8f8f);--bag:light-dark(#272522,#0b0a09);--pick:light-dark(#f2ede3,#211e19);--s1:#d9a92b;--s2:#e7dec9;--s3:#2f6db5;--s5:#a3283a}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+   LAYOUT phone: title and three steps, settings, placards, value chips for the piece just tapped, the tapped pieces, then the packed bags, with a slim fixed total bar at the bottom; laptop: inputs left, bags sticky right */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151412);--ink:light-dark(#1c1b19,#eeeae2);--mut:light-dark(#5d584f,#aaa498);--stone:light-dark(#ddd5c5,#2a2620);--line:light-dark(#d3ccbf,#3d3830);--cash:light-dark(#1d7f46,#58c98a);--warn:light-dark(#a3283a,#ff8f8f);--bag:light-dark(#272522,#0b0a09);--pick:light-dark(#f2ede3,#211e19);--dot:#d42a35;--s1:#d9a92b;--s2:#e7dec9;--s3:#2f6db5;--s5:#a3283a}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
 .num{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
-.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(22px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .head,.foot{background:var(--stone)}
 .in{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:900;margin:0 0 12px;text-wrap:balance}
-.lead{margin:0;max-width:62ch}
-.app{display:grid;gap:clamp(20px,3vw,40px)}
-.res{background:var(--stone);border-radius:16px;padding:clamp(16px,2.4vw,28px)}
-.res h2{margin:0;font-size:15px;font-weight:700}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:900;margin:0 0 14px;text-wrap:balance}
+h1 em{display:inline-block;margin-left:.35em;padding:.1em .45em .15em;border-radius:.3em;background:var(--ink);color:var(--stone);font-size:.5em;font-style:normal;letter-spacing:.02em;vertical-align:.35em}
+h2{margin:0;font-size:17px;font-weight:900;line-height:1.3}
+.how{margin:0;padding-left:1.4em;font-size:15px;max-width:64ch}
+.how li{margin:2px 0}
+.app{display:grid;gap:clamp(24px,3vw,40px)}
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.grp{display:flex;align-items:center;gap:10px}
+.lab{font-weight:700}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{min-width:44px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#1d7f46;margin:0}
+.exl{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:14px 0 0;padding:4px 12px;border-radius:10px;background:var(--pick);font-size:15px}
+.sec{margin-top:22px}
+.sec h2{margin-bottom:12px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:12px}
+.cat{position:relative;display:flex;flex-direction:column;gap:2px;min-height:92px;padding:10px 12px 12px 14px;border:1.5px solid var(--line);border-left:5px solid var(--ink);border-radius:3px 10px 10px 3px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+.cat:hover{border-color:var(--ink)}
+.cat:active{transform:translateY(1px)}
+.cat b{font-size:18px;line-height:1.25;font-weight:900}
+.cat small{font-size:13px;line-height:1.35;color:var(--mut)}
+.share{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+.strip{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:12px}
+.strip i{border-radius:2px}
+.strip i:not([class]){background:var(--line)}
+.strip i[class]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.pct{font-size:16px;font-weight:700}
+.cnt{position:absolute;top:-10px;right:-8px;display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:var(--dot);color:#fff;font-size:17px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.ed{margin-top:18px;padding:14px;border:2px solid var(--ink);border-radius:12px;background:var(--pick);scroll-margin:12px 0 88px}
+.edh{display:flex;align-items:center;gap:8px;margin:0;font-size:17px}
+.ed .hint{margin:4px 0 0}
+.vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:12px 0 0}
+.v{min-height:46px;padding:0 4px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:20px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.v[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.picked{display:flex;flex-wrap:wrap;gap:8px}
+.pi{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 9px 0 7px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.pi .num{font-size:18px;font-weight:600}
+.pi.in{border-color:var(--ink)}
+.pi.off{opacity:.6}
+.pi[aria-current=true]{background:var(--pick);box-shadow:0 0 0 2px var(--ink)}
+.u{color:var(--mut)}
+.st{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--s1);color:#1c1b19;font-size:13px}
+.tag{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bag);color:#fff;font-size:15px;font-weight:700}
+.why{font-size:13px;color:var(--warn)}
+.chip{display:inline-grid;place-items:center;flex:none;width:24px;height:22px;border-radius:5px;font-size:13px;font-style:normal;font-weight:700;color:#fff}
+.s1{background:var(--s1);color:#1c1b19}
+.s2{background:var(--s2);color:#1c1b19}
+.s3{background:var(--s3)}
+.s5{background:var(--s5)}
+.tw{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.34) 0 3px,transparent 3px 8px)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.lnk{min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.tog{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.star[aria-pressed=true]{background:var(--s1);border-color:var(--s1);color:#1c1b19;font-weight:700}
+.del{min-height:44px;padding:0 8px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px}
+.undo{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:12px 0 0;font-size:15px}
+.res{background:var(--stone);border-radius:16px;padding:clamp(16px,2.4vw,28px);scroll-margin-top:12px}
 .total{font-size:clamp(46px,7vw,72px);font-weight:700;line-height:1;color:var(--cash);margin:6px 0 4px;white-space:nowrap}
 .total small{font-size:.5em;color:var(--ink);margin-right:.15em}
 .brk{margin:0;font-size:15px}
@@ -41,12 +99,6 @@ h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;font-
 .blk,.emp{border-radius:6px}
 .blk{display:grid;place-items:center;overflow:hidden;font-size:15px;font-weight:700;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.25)}
 .emp{border:1.5px dashed rgba(255,255,255,.22)}
-.chip{display:inline-grid;place-items:center;flex:none;width:24px;height:22px;border-radius:5px;font-size:13px;font-style:normal;font-weight:700;color:#fff}
-.s1{background:var(--s1);color:#1c1b19}
-.s2{background:var(--s2);color:#1c1b19}
-.s3{background:var(--s3)}
-.s5{background:var(--s5)}
-.tw{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.34) 0 3px,transparent 3px 8px)}
 .got{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
 .got li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:2px 0}
 .got .num{font-size:16px;white-space:nowrap}
@@ -54,121 +106,104 @@ h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;font-
 .leg span{display:inline-flex;align-items:center;gap:5px}
 .msg{margin:14px 0 0;font-size:15px}
 .warn{color:var(--warn)}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink)}
-.lnk{min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
-.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
 .ok{font-size:14px;color:var(--mut)}
 pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px;border-radius:8px;margin:12px 0 0}
-.bar{position:sticky;top:0;z-index:3;display:flex;align-items:baseline;gap:10px;background:var(--bg);padding:10px 0;margin-bottom:10px;border-bottom:2px solid var(--ink)}
-.bar b{font-size:24px;color:var(--cash);white-space:nowrap}
-.bar span:last-child{margin-left:auto;font-size:17px;white-space:nowrap}
-.how{margin:0;padding-left:1.4em;font-size:15px}
-.how li{margin:3px 0}
-.hint{font-size:14px;color:var(--mut);margin:8px 0 14px}
-.set{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
-.grp{display:flex;align-items:center;gap:10px}
-.lab{font-weight:700}
-.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
-.seg button{min-width:44px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-.seg button+button{border-left:1.5px solid var(--ink)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
-.chk input{width:20px;height:20px;accent-color:#1d7f46;margin:0}
-.exl{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:12px 0 0;padding:4px 12px;border-radius:10px;background:var(--pick);font-size:15px}
-.list{display:grid;gap:10px;margin-top:12px}
-.item{display:grid;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}
-.item.pk{background:var(--pick);border-color:var(--mut)}
-.item.off .nmi,.item.off .val{opacity:.55}
-.top{display:flex;align-items:center;gap:8px}
-.nmi,.val{font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.nmi{flex:1;font-family:inherit}
-.val{width:7.5rem;font-size:19px;font-weight:600;text-align:right}
-.tag{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:19px;font-weight:700}
-.pk .tag{background:var(--bag);color:#fff}
-.del{flex:none;min-height:44px;padding:0 8px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
-.bot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.sz button{min-width:50px;padding:0 8px}
-.tog{min-height:44px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-size:15px;cursor:pointer}
-.star[aria-pressed=true]{background:var(--s1);border-color:var(--s1);color:#1c1b19;font-weight:700}
-.two[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
-.why{font-size:13px;color:var(--mut)}
-.why.bad{color:var(--warn)}
-.why:empty{display:none}
-.undo{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:10px 0 0;font-size:15px}
-.add{flex:1 1 220px;font-size:17px}
+.tipl{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.tipl li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:16px}
+.tipl .num{font-size:19px;font-weight:600}
+.tip{margin:10px 0 0;font-size:15px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--bag);color:#eeeae2}
+.dock b{font-size:28px;line-height:1;color:#58c98a;white-space:nowrap}
+.dock .btn{margin-left:auto;background:#eeeae2;border-color:#eeeae2;color:#1c1b19}
 .foot p{margin:0;font-size:14px;max-width:80ch}
-.foot a{color:var(--ink)}
 :focus-visible{outline:3px solid var(--s3);outline-offset:2px}
 .pop .blk{animation:drop .24s ease-out both}
 @keyframes drop{from{transform:translateY(-10px);opacity:.2}}
-@media(prefers-reduced-motion:reduce){.pop .blk{animation:none}}
-@media(min-width:760px){.app{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.res{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.bar{display:none}}
+@media(prefers-reduced-motion:reduce){.pop .blk{animation:none}.cat:active{transform:none}}
+@media(max-width:759px){body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:760px){.dock{display:none}.app{grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:start}.res{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
 </style>
 </head>
 <body>
 <header class="band head"><div class="in">
-<h1>科茲中心豪劫<br>背包計算器</h1>
-<p class="lead">把偵查時拍到的物品一件一件填進來，馬上算出背包怎麼裝最值錢，以及星標值不值得拿。</p>
+<h1>科茲中心豪劫<br>背包計算器<em>懶人版</em></h1>
+<ol class="how">
+<li>偵查時每拍一件物品，就點下面它的種類（<a href="https://www.gtaboom.com/kortz-center-heist-complete-scope-out-guide-d88b#secondary-targets" target="_blank" rel="noopener">拍照畫面長這樣</a>）。</li>
+<li>想算準一點，再點遊戲顯示的金額。物品上方是金色標記的，點「★ 買家要的」。</li>
+<li>照答案拿：有數字的要拿，數字是放第幾個人的背包。</li>
+</ol>
 </div></header>
 <main class="band"><div class="in app">
-<section class="res">
-<h2>最優拿法</h2>
-<div class="total num" id="total" aria-live="polite"></div>
-<p class="brk" id="brk"></p>
-<div class="bags" id="bags"></div>
-<p class="leg">顏色是佔背包幾 %：<span><i class="chip s1">10</i>10%</span><span><i class="chip s2">20</i>20%</span><span><i class="chip s3">30</i>30%</span><span><i class="chip s5">50</i>50%</span><span><i class="chip s3 tw">30</i>斜紋是要兩人</span>色塊上的字是物品名稱的第一個字。</p>
-<p class="msg" id="cmp"></p>
-<p class="msg warn" id="warn" hidden></p>
-<div class="acts"><button class="btn" id="copy" type="button">複製分配</button><span class="ok" id="copied" role="status"></span></div>
-<pre id="out" hidden></pre>
-</section>
-<section class="ctl">
-<div class="bar"><span>最優</span><b class="num" id="barv"></b><span class="num" id="barf"></span></div>
-<ol class="how">
-<li>選人數和難度。</li>
-<li>偵查時每拍一件物品，畫面左下角會跳出它的名稱和金額（<a href="https://www.gtaboom.com/kortz-center-heist-complete-scope-out-guide-d88b#secondary-targets" target="_blank" rel="noopener">看實際截圖，英文版</a>）。規劃板上只有總額，看不到每件的金額。</li>
-<li>每件物品按「＋ 新增一件」，填金額，再選它佔背包幾 %：畫 50%，直立玻璃櫃裡的 30%，生育女神像、彩蛋、隕石碎片 20%，戒指、手環 10%（<a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7#secondary-loot-locations" target="_blank" rel="noopener">看實際截圖</a>）。</li>
-<li>拍到買家要的物品時，左上角會多跳一則「買家要求」的通知，物品上方的標記也是金色的：這種按「★ 星標」。放在樓上、要兩個人才開得了鐵捲門那間的，按「要兩人」。</li>
-<li>看答案：物品右上角出現 1、2 的就是要拿的，數字是第幾個人的背包。</li>
-</ol>
-<p class="hint">主目標畫不佔背包，不用加。沒做玻璃切割器前置的話，玻璃櫃裡的東西也不用加。</p>
+<section class="ctl" aria-label="點物品">
 <div class="set">
 <div class="grp"><span class="lab" id="lp">人數</span><div class="seg" id="players" role="group" aria-labelledby="lp"><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="4">4</button></div></div>
 <div class="grp"><span class="lab" id="ld">難度</span><div class="seg" id="diff" role="group" aria-labelledby="ld"><button type="button" data-h="0">普通</button><button type="button" data-h="1">困難</button></div></div>
 <label class="chk"><input type="checkbox" id="elite">算進菁英挑戰獎金（<span id="eamt">5 萬</span>）</label>
 </div>
-<p class="exl" id="exline">下面是範例：一場真實偵查拍到的物品（2026 年 7 月上線第一週，普通模式）。名稱是從英文翻的，遊戲裡的寫法可能不同；星標是示範用的。<button class="lnk" id="clear2" type="button">清空範例，開始填我的</button></p>
-<div class="list" id="items"></div>
+<p class="exl" id="exline" hidden>現在是範例：一場真實偵查（2026 年 7 月，普通模式），★ 是示範用的。<button class="lnk" id="clear2" type="button">清空，換我的</button></p>
+<div class="sec">
+<h2>拍到一件，點它的種類</h2>
+<div class="cats" id="cats"></div>
+<p class="hint">主目標那幅畫不佔背包，不用點。沒做玻璃切割器前置，玻璃櫃裡的不用點。分不出種類？<a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7#secondary-loot-locations" target="_blank" rel="noopener">看各種類的照片</a></p>
+</div>
+<div class="sec" id="upbox" hidden>
+<h2>樓上那間（要兩人開門）</h2>
+<div class="cats" id="ups"></div>
+</div>
+<div class="ed" id="ed" hidden></div>
+<div class="sec" id="pbox" hidden>
+<h2 id="pcount"></h2>
+<p class="hint" style="margin:0 0 10px">點一件可以改金額或 ★。有數字的要拿，數字是第幾個人的背包。</p>
+<div class="picked" id="picked"></div>
+</div>
 <p class="undo" id="undobar" hidden><span id="undomsg"></span><button class="lnk" id="undo" type="button">復原</button></p>
-<div class="acts"><button class="btn add" id="add" type="button">＋ 新增一件</button><button class="btn ghost" id="clear" type="button">清空全部</button><button class="btn ghost" id="loadex" type="button">載入範例</button></div>
+<div class="acts"><button class="btn ghost" id="clear" type="button">清空，下一局</button><button class="btn ghost" id="loadex" type="button">放入範例</button></div>
+</section>
+<section class="res" id="res" aria-label="答案">
+<div id="tips">
+<h2>還沒點東西，先看通用拿法</h2>
+<p class="tip">每 10% 背包大約值多少錢（普通模式），越上面越划算：</p>
+<ol class="tipl" id="tipl"></ol>
+<p class="tip">畫最不划算，除非是買家要的。兩人以上，樓上那間每 10% 值 <b class="num" id="tipu"></b>，先拿那裡。金庫的保險箱佔 30% 才值 5,000–12,000，不要拿。</p>
+<div class="acts"><button class="btn ghost" id="loadex2" type="button">放入範例看看</button></div>
+</div>
+<div id="out1" hidden>
+<h2>最優拿法</h2>
+<div class="total num" id="total" aria-live="polite"></div>
+<p class="brk" id="brk"></p>
+<div class="bags" id="bags"></div>
+<p class="leg">顏色是佔背包幾 %：<span><i class="chip s1">10</i>10%</span><span><i class="chip s2">20</i>20%</span><span><i class="chip s3">30</i>30%</span><span><i class="chip s5">50</i>50%</span><span><i class="chip s3 tw">30</i>斜紋是樓上那間</span></p>
+<p class="msg" id="cmp"></p>
+<p class="msg warn" id="warn" hidden></p>
+<div class="acts"><button class="btn" id="copy" type="button">複製給隊友</button><span class="ok" id="copied" role="status"></span></div>
+<pre id="out" hidden></pre>
+</div>
 </section>
 </div></main>
 <footer class="band foot"><div class="in">
-<p>背包佔比與金額範圍參考 <a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7">GTABoom 的次要目標指南</a>（英文網站，2026 年 8 月）；範例的物品與金額取自 <a href="https://beebom.com/gta-online-kortz-center-heist-targets/">Beebom 記錄的偵查結果</a>（英文網站，2026 年 7 月），金庫裡標價 75–85 萬的四幅畫後來的實測都沒出現這種價格，所以沒有放進來。星標獎金與菁英挑戰獎金：普通各 5 萬，困難各 10 萬。</p>
+<p>各種類佔背包幾 % 和金額範圍（普通模式）參考 <a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7">GTABoom 的次要目標指南</a>（英文網站，2026 年 8 月）。困難模式的物品金額是普通的 1.1 倍，答案會自動乘上。買家要求獎金和菁英挑戰獎金：普通各 5 萬、困難各 10 萬；菁英挑戰一定要拿齊買家要的物品（<a href="https://www.gtaboom.com/gta-online-kortz-center-heist-solo-elite-challenge-guide-7c2d">GTABoom 的菁英挑戰指南</a>），所以只算在那種拿法裡。範例取自 <a href="https://beebom.com/gta-online-kortz-center-heist-targets/">Beebom 記錄的偵查結果</a>（英文網站，2026 年 7 月）。</p>
 </div></footer>
+<div class="dock" id="dock"><span id="docks"></span><b class="num" id="dockv"></b><button class="btn" id="go" type="button"></button></div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const KEY='kortz-bag-v2',SZ=[1,2,3,5];
-const fmt=n=>Math.round(n).toLocaleString('en-US');
-const num=t=>{const n=parseInt(String(t).replace(/[^\d]/g,''),10);return Number.isFinite(n)?n:0};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let seq=0;
-const nid=()=>'i'+Date.now().toString(36)+(seq++);
-const EX=[['拜占庭圓環',1,29000],['科卡爾裝飾彩蛋',2,54000],['勿忘不死骷髏（祖母綠）',3,77500],['科卡爾戒指',1,31000],['法老手環',1,31000],['裝飾藝術戒指',1,34000],['古董指環',1,35000],['古董戒指',1,34000],['生育女神像（象牙）',2,62000],['《公爵夫人》',5,105000,1],['《橙色迷戀》',5,107500],['《酋長》',5,110000],['《你看見我了嗎》',5,105000],['科卡爾手鐲',1,29000,1],['科卡爾魔法彩蛋',2,52000],['珍珠白安達魯西亞馬',3,95000,1],['科卡爾寶石項圈（坦桑石）',3,97500],['《滾開》',5,115000],['《完蛋了》',5,120000],['阿爾吉農的維納斯（象牙）',3,120000,0,1],['黃托帕石',3,107500,0,1],['隕石碎片',2,84000,0,1],['生育女神像（青銅）',2,88000,0,1],['《大繞回》',5,145000,0,1],['《別放棄這些藍圖》',5,150000,0,1]];
-const example=()=>EX.map(([name,size,v,star,two])=>({id:nid(),name,size,v,star:!!star,two:!!two}));
-let st=null;
-try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!st||typeof st!=='object'||!Array.isArray(st.items))st={p:1,hard:false,elite:true,ex:true,items:example()};
-if(st.ex)st.items=example();
-st.p=Math.min(4,Math.max(1,Math.round(+st.p)||1));
-st.items=st.items.filter(i=>i&&SZ.includes(+i.size)).map(i=>({id:nid(),name:String(i.name||''),size:+i.size,v:Math.max(0,num(i.v)),star:!!i.star,two:!!i.two}));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const nm=i=>i.name.trim()||`${i.size*10}% 的物品`;
-const lab=i=>(i.name.match(/[\p{L}\p{N}]/u)||[String(i.size*10)])[0];
-const why=i=>i.two&&st.p<2?'要兩人，單人拿不到':i.v>0?'':'還沒填金額';
-//<solve>
+//<core>
+// Bag share s is in tenths of a bag. lo..hi by st are the value chips (Normal mode); def is used until a value is tapped.
+const CATS={
+  ring:{n:'戒指／手環',h:'戒指、手環、指環',s:1,lo:28000,hi:35000,st:1000,def:31500,l:'戒'},
+  idol:{n:'女神像／彩蛋',h:'生育女神像、彩蛋',s:2,lo:50000,hi:64000,st:2000,def:57000,l:'像'},
+  case:{n:'直立玻璃櫃',h:'馬、項圈、骷髏等',s:3,lo:77500,hi:100000,st:2500,def:88750,l:'櫃'},
+  bay:{n:'卸貨區那件',h:'貨車裡要撬開的箱子',s:3,lo:105000,hi:140000,st:2500,def:122500,l:'貨'},
+  paint:{n:'畫',h:'牆上的畫',s:5,lo:102500,hi:122500,st:2500,def:112000,l:'畫'},
+  up_ring:{n:'戒指／手環',h:'戒指、手環',s:1,lo:42000,hi:53000,st:1000,def:47500,l:'戒',up:1},
+  up_idol:{n:'女神像／隕石',h:'生育女神像、隕石碎片',s:2,lo:70000,hi:96000,st:2000,def:83000,l:'像',up:1},
+  up_case:{n:'直立玻璃櫃',h:'雕像、寶石等',s:3,lo:100000,hi:127500,st:2500,def:113500,l:'櫃',up:1},
+  up_paint:{n:'畫',h:'牆上的畫',s:5,lo:140000,hi:162500,st:2500,def:151000,l:'畫',up:1}
+};
+const ORD=Object.keys(CATS);
+const vals=c=>{const k=CATS[c],a=[];for(let v=k.lo;v<=k.hi;v+=k.st)a.push(v);return a};
+// A real launch-week scope out (Beebom): [type, value, buyer's request]
+const EX=[['ring',29000],['idol',54000],['case',77500],['ring',31000],['ring',31000],['ring',34000],['ring',35000],['ring',34000],['idol',62000],['paint',105000,1],['paint',107500],['paint',110000],['paint',105000],['ring',29000,1],['idol',52000],['case',95000,1],['case',97500],['paint',115000],['paint',120000],['up_case',120000],['up_case',107500],['up_idol',84000],['up_idol',88000],['up_paint',145000],['up_paint',150000]];
 const solve=(list,P,forced)=>{
   const pw=[1,11,121,1331],N=11**P;
   let best=new Float64Array(N).fill(-Infinity),link=new Array(N).fill(null);
@@ -195,82 +230,146 @@ const solve=(list,P,forced)=>{
   for(let n=link[bk];n;n=n.prev)bags[n.b].push(n.it);
   return{v:best[bk],bags};
 };
-//</solve>
-const rowHTML=(i,n)=>`<div class="item" id="r-${i.id}" data-id="${i.id}"><div class="top"><input class="nmi" id="n-${i.id}" data-k="name" value="${esc(i.name)}" placeholder="物品名稱（可不填）" aria-label="第 ${n} 件的名稱" autocomplete="off"><span class="tag num" id="t-${i.id}"></span><button type="button" class="del" data-k="del">刪除</button></div><div class="bot"><div class="seg sz" role="group" aria-label="第 ${n} 件佔背包幾 %">${SZ.map(s=>`<button type="button" data-k="size" data-s="${s}" aria-pressed="${s===i.size}">${s*10}%</button>`).join('')}</div><input class="val num" id="v-${i.id}" data-k="v" inputmode="numeric" value="${i.v?fmt(i.v):''}" placeholder="金額" aria-label="第 ${n} 件的金額" autocomplete="off"><button type="button" class="tog star" data-k="star" aria-pressed="${i.star}">★ 星標</button><button type="button" class="tog two" data-k="two" aria-pressed="${i.two}">要兩人</button></div><div class="why" id="w-${i.id}"></div></div>`;
-const sync=()=>{
+// st: {p, hard, elite, items:[{id, c, v|null, star}]}. Upstairs types count only with 2+ players.
+// The elite bonus needs every buyer's request item, so it is only added to the all-requests plan.
+const compute=st=>{
+  const ok=i=>!CATS[i.c].up||st.p>=2;
+  const list=st.items.filter(ok).map(i=>({id:i.id,c:i.c,size:CATS[i.c].s,v:i.v==null?CATS[i.c].def:i.v,set:i.v!=null,star:!!i.star}));
+  const stars=st.items.filter(i=>i.star),blocked=stars.filter(i=>!ok(i));
+  const free=solve(list,st.p,new Set());
+  const sp=stars.length&&!blocked.length?solve(list,st.p,new Set(stars.map(i=>i.id))):null;
+  const m=st.hard?1.1:1,bb=st.hard?100000:50000,be=st.elite?bb:0;
+  const fv=Math.round(free.v*m),bt=sp?Math.round(sp.v*m)+bb+be:-1,useS=!!sp&&bt>=fv;
+  return{plan:useS?sp:free,free,sp,fv,bt,useS,total:useS?bt:fv,bb,be,stars,blocked,tooBig:!!stars.length&&!blocked.length&&!sp};
+};
+//</core>
+const KEY='kortz-lazy-1';
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+let seq=0;
+const nid=()=>'i'+Date.now().toString(36)+(seq++);
+const example=()=>EX.map(([c,v,star])=>({id:nid(),c,v,star:!!star}));
+let raw=null;
+try{raw=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!raw||typeof raw!=='object')raw={};
+const st={p:Math.min(4,Math.max(1,Math.round(+raw.p)||1)),hard:!!raw.hard,elite:raw.elite!==false,ex:!!raw.ex,
+  items:(Array.isArray(raw.items)?raw.items:[]).filter(i=>i&&typeof i==='object'&&Object.hasOwn(CATS,i.c)).map(i=>({id:nid(),c:i.c,v:Number.isFinite(i.v)&&i.v>0?Math.round(i.v):null,star:!!i.star}))};
+let sel=st.items.length&&!st.ex?st.items[st.items.length-1].id:null,last=null,sig='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const nm=c=>(CATS[c].up?'樓上・':'')+CATS[c].n;
+const chip=c=>`<i class="chip s${CATS[c].s}${CATS[c].up?' tw':''}">${CATS[c].l}</i>`;
+const tile=c=>{const k=CATS[c];return`<button type="button" class="cat" data-c="${c}" data-key="cat-${c}"><b>${k.n}</b><small>${k.h}</small><span class="share" aria-hidden="true"><span class="strip">${Array.from({length:10},(_,n)=>n<k.s?`<i class="s${k.s}${k.up?' tw':''}"></i>`:'<i></i>').join('')}</span><span class="num pct">${k.s*10}%</span></span><span class="cnt num" id="cnt-${c}" hidden></span></button>`};
+$('cats').innerHTML=ORD.filter(c=>!CATS[c].up).map(tile).join('');
+$('ups').innerHTML=ORD.filter(c=>CATS[c].up).map(tile).join('');
+// value per tenth of a bag, for the tips shown before anything is tapped
+const per=c=>[CATS[c].lo/CATS[c].s,CATS[c].hi/CATS[c].s];
+const wan=n=>(n/10000).toFixed(1);
+$('tipl').innerHTML=ORD.filter(c=>!CATS[c].up).sort((a,b)=>per(b)[0]+per(b)[1]-per(a)[0]-per(a)[1]).map(c=>`<li>${chip(c)}<span>${CATS[c].n}</span><span class="num">${wan(per(c)[0])}–${wan(per(c)[1])} 萬</span></li>`).join('');
+const upr=ORD.filter(c=>CATS[c].up).map(per);
+$('tipu').textContent=`${wan(Math.min(...upr.map(x=>x[0])))}–${wan(Math.max(...upr.map(x=>x[1])))} 萬`;
+// same type, value and request in one bag collapse into one line
+const groups=b=>{const g=new Map();for(const x of [...b].sort((p,q)=>ORD.indexOf(p.c)-ORD.indexOf(q.c)||q.v-p.v)){const k=`${x.c}|${x.set?x.v:'-'}|${x.star}`;const e=g.get(k);if(e)e.n++;else g.set(k,{x,n:1})}return[...g.values()]};
+let spare=new Set();
+const vtext=(x,n)=>x.set?(n>1?'各 ':'')+fmt(x.v):spare.has(x.c)?'挑最貴的':'約 '+fmt(x.v);
+const edit=()=>{
+  const i=st.items.find(x=>x.id===sel),ed=$('ed');
+  ed.hidden=!i;
+  if(!i){ed.innerHTML='';return}
+  const k=CATS[i.c],vs=vals(i.c),off=i.v!=null&&!vs.includes(i.v);
+  ed.innerHTML=`<p class="edh">${chip(i.c)}<b>第 ${st.items.indexOf(i)+1} 件：${nm(i.c)}</b></p>`
+    +`<p class="hint">${i.v==null?`遊戲顯示多少就點多少。不點也行，先用平均 ${fmt(k.def)} 算。`:off?`現在是 <b class="num">${fmt(i.v)}</b>。`:'遊戲顯示多少就點多少。'}</p>`
+    +`<div class="vals" role="group" aria-label="金額">${vs.map(v=>`<button type="button" class="v num" data-act="v" data-v="${v}" data-key="v${v}" aria-pressed="${i.v===v}">${fmt(v)}</button>`).join('')}</div>`
+    +`<div class="acts"><button type="button" class="btn ghost" data-act="d" data-d="-500" data-key="dm" aria-label="金額減 500">−500</button><button type="button" class="btn ghost" data-act="d" data-d="500" data-key="dp" aria-label="金額加 500">＋500</button><button type="button" class="tog star" data-act="star" data-key="star" aria-pressed="${i.star}">★ 買家要的</button><button type="button" class="del" data-act="del" data-key="del">刪除這件</button></div>`;
+};
+const list=bagOf=>{
+  $('pbox').hidden=!st.items.length;
+  $('pcount').textContent=`已點 ${st.items.length} 件`;
+  $('picked').innerHTML=st.items.map((i,n)=>{
+    const off=!!CATS[i.c].up&&st.p<2,b=bagOf.get(i.id);
+    const say=`第 ${n+1} 件，${nm(i.c)}，${i.v!=null?fmt(i.v):'沒選金額'}${i.star?'，買家要的':''}${off?'，要兩人才拿得到':b?`，放第 ${b} 人的背包`:'，不拿'}`;
+    return`<button type="button" class="pi${off?' off':''}${b?' in':''}" data-id="${i.id}" data-key="p${n}" aria-current="${i.id===sel}" aria-label="${say}">${chip(i.c)}<span class="num${i.v==null?' u':''}">${i.v!=null?fmt(i.v):'約 '+fmt(CATS[i.c].def)}</span>${i.star?'<span class="st">★</span>':''}${off?'<span class="why">要兩人</span>':b?`<span class="tag num">${b}</span>`:''}</button>`;
+  }).join('');
+};
+const result=r=>{
+  const has=st.items.length>0;
+  $('tips').hidden=has;$('out1').hidden=!has;
+  $('docks').textContent=has?'最多':'還沒點東西';
+  $('dockv').textContent=has?'$'+fmt(r.total):'';
+  $('go').textContent=has?'看拿法':'看通用拿法';
+  if(!has){sig='';return}
+  const left=new Map();
+  for(const i of st.items)if(i.v==null&&(!CATS[i.c].up||st.p>=2))left.set(i.c,(left.get(i.c)||0)+1);
+  for(const b of r.plan.bags)for(const x of b)if(!x.set)left.set(x.c,left.get(x.c)-1);
+  spare=new Set([...left].filter(([,n])=>n>0).map(([c])=>c));
+  const rough=r.plan.bags.some(b=>b.some(x=>!x.set));
+  $('total').innerHTML=`${rough?'<small>約</small>':''}<small>$</small>${fmt(r.total)}`;
+  const hm=st.hard?' ×1.1（困難）':'';
+  $('brk').textContent=r.useS?`背包 ${fmt(r.sp.v)}${hm} ＋ 買家要求獎金 ${fmt(r.bb)}${r.be?` ＋ 菁英挑戰 ${fmt(r.be)}`:''}`:`背包 ${fmt(r.free.v)}${hm}，沒有獎金`;
+  const ns=r.plan.bags.map(b=>b.map(x=>x.id).sort().join()).join('|');
+  $('bags').className='bags'+(ns!==sig?' pop':'');sig=ns;
+  $('bags').innerHTML=r.plan.bags.map((b,k)=>{
+    const used=b.reduce((a,x)=>a+x.size,0),val=b.reduce((a,x)=>a+x.v,0),ap=b.some(x=>!x.set);
+    const blocks=[...b].sort((p,q)=>q.size-p.size||q.v-p.v).map(x=>`<span class="blk s${x.size}${CATS[x.c].up?' tw':''}" style="grid-column:span ${x.size}" title="${nm(x.c)} ${x.set?fmt(x.v):'沒選金額'}">${CATS[x.c].l}</span>`).join('')+'<span class="emp"></span>'.repeat(10-used);
+    const lines=groups(b).map(({x,n})=>`<li>${chip(x.c)}<span>${x.star?'★ ':''}${nm(x.c)}${n>1?` ×${n}`:''}</span><span class="num${x.set?'':' u'}">${vtext(x,n)}</span></li>`).join('');
+    return`<div class="bag"><h3><span>第 ${k+1} 人的背包</span><span class="num">${used*10}% · ${ap?'約 ':''}$${fmt(val)}</span></h3><div class="duf"><div class="slots">${blocks}</div></div><ul class="got">${lines||'<li><span></span><span>空的</span></li>'}</ul></div>`;
+  }).join('');
+  $('cmp').textContent=(!r.stars.length?'沒有點「★ 買家要的」，上面是只挑最值錢的拿法。':!r.sp?'上面是不管買家要的、只挑最值錢的拿法。':r.useS?`拿齊買家要的比只挑最值錢的（${fmt(r.fv)}）多 ${fmt(r.bt-r.fv)}，所以先拿它們，剩下的空間照價值塞滿。`:`拿齊買家要的總共 ${fmt(r.bt)}，比只挑最值錢的少 ${fmt(r.fv-r.bt)}，這局不值得為它們犧牲背包${st.elite?'':'。打得到菁英挑戰的話，勾選「算進菁英挑戰獎金」再比一次'}。`)+(rough?' 有些物品沒選金額，先用平均值算；寫「挑最貴的」的，就從同種類裡挑最貴的拿。':'');
+  const warn=r.blocked.length?`買家要的物品裡有 ${r.blocked.length} 件在樓上那間，要兩人才拿得到，這局領不到買家要求獎金和菁英挑戰獎金。想要的話，只能再付 10 萬設置費重開。`:r.tooBig?'買家要的物品加起來超過全部背包，拿不完，這局領不到買家要求獎金。':'';
+  $('warn').textContent=warn;$('warn').hidden=!warn;
+};
+const render=()=>{
+  const r=compute(st);last=r;
   for(const b of $('players').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.p===st.p));
   for(const b of $('diff').querySelectorAll('button'))b.setAttribute('aria-pressed',String((b.dataset.h==='1')===st.hard));
-  $('elite').checked=!!st.elite;$('eamt').textContent=st.hard?'10 萬':'5 萬';
-  $('exline').hidden=!st.ex;$('loadex').hidden=!!st.ex;
-};
-let sig='',last=null;
-const run=()=>{
-  const items=st.items.filter(i=>!why(i));
-  const stars=st.items.filter(i=>i.star),blocked=stars.filter(i=>why(i));
-  const free=solve(items,st.p,new Set());
-  let sp=null,warn='';
-  if(blocked.length){
-    const two=blocked.some(i=>i.two&&st.p<2);
-    warn=`星標的${blocked.map(i=>`「${nm(i)}」${why(i)}`).join('、')}。`+(two?'這局領不到星標獎金，不想放棄可以付 10 萬重骰。':'填好金額後會一起比較。');
-  }else if(stars.length){sp=solve(items,st.p,new Set(stars.map(i=>i.id)));if(!sp)warn='星標物品加起來超過全部背包的容量，拿不完。'}
-  const bb=st.hard?100000:50000,be=st.elite?bb:0,bt=sp?sp.v+bb+be:-1,useS=!!sp&&bt>=free.v,plan=useS?sp:free,total=useS?bt:free.v;
-  $('total').innerHTML=`<small>$</small>${fmt(total)}`;
-  $('brk').textContent=useS?`背包 ${fmt(sp.v)} ＋ 星標獎金 ${fmt(bb)}${be?` ＋ 菁英挑戰 ${fmt(be)}`:''}`:items.length?'全部是背包裡的物品，沒有獎金':'';
-  $('cmp').textContent=!st.items.length?'還沒有物品。把偵查拍到的物品按「＋ 新增一件」開始填。':!stars.length?'沒有標星標的物品，上面是只挑最值錢的拿法。':!sp?'上面是不管星標、只挑最值錢的拿法。':useS?`拿齊星標比只挑最值錢的（${fmt(free.v)}）多 ${fmt(bt-free.v)}，所以星標物品先拿，剩下的空間照價值塞滿。`:`拿齊星標總共 ${fmt(bt)}，比只挑最值錢的少 ${fmt(free.v-bt)}，這局不值得為星標犧牲背包${st.elite?'':'；打得到菁英挑戰的話，勾選「算進菁英挑戰獎金」再比一次'}。`;
-  $('warn').textContent=warn;$('warn').hidden=!warn;
-  const pos=new Map(st.items.map((i,n)=>[i.id,n]));
-  const ns=plan.bags.map(b=>b.map(x=>x.id).sort().join()).join('|');
-  $('bags').className='bags'+(ns!==sig?' pop':'');sig=ns;
-  $('bags').innerHTML=plan.bags.map((b,k)=>{
-    const used=b.reduce((a,x)=>a+x.size,0),val=b.reduce((a,x)=>a+x.v,0);
-    const blocks=[...b].sort((p,q)=>q.size-p.size||q.v-p.v).map(x=>`<span class="blk s${x.size}${x.two?' tw':''}" style="grid-column:span ${x.size}" title="${esc(nm(x))} ${fmt(x.v)}">${esc(lab(x))}</span>`).join('')+'<span class="emp"></span>'.repeat(10-used);
-    const lines=[...b].sort((p,q)=>pos.get(p.id)-pos.get(q.id)).map(x=>`<li><i class="chip s${x.size}${x.two?' tw':''}">${esc(lab(x))}</i><span>${x.star?'★ ':''}${esc(nm(x))}</span><span class="num">${fmt(x.v)}</span></li>`).join('');
-    return`<div class="bag"><h3><span>第 ${k+1} 人的背包</span><span class="num">${used*10}% · $${fmt(val)}</span></h3><div class="duf"><div class="slots">${blocks}</div></div><ul class="got">${lines||'<li><span></span><span>空的</span></li>'}</ul></div>`;
-  }).join('');
-  const pick=new Map();plan.bags.forEach((b,k)=>b.forEach(x=>pick.set(x.id,k+1)));
-  for(const i of st.items){
-    const r=$('r-'+i.id);if(!r)continue;
-    const w=why(i);
-    r.classList.toggle('off',!!w);r.classList.toggle('pk',pick.has(i.id));
-    $('t-'+i.id).textContent=pick.get(i.id)||'';
-    $('w-'+i.id).textContent=w;$('w-'+i.id).className='why'+(i.two&&st.p<2?' bad':'');
+  $('elite').checked=st.elite;$('eamt').textContent=st.hard?'10 萬':'5 萬';
+  $('upbox').hidden=st.p<2;$('exline').hidden=!st.ex;$('loadex').hidden=st.ex;
+  for(const c of ORD){
+    const n=st.items.filter(i=>i.c===c).length,el=$('cnt-'+c);
+    el.textContent=n;el.hidden=!n;
+    el.parentNode.setAttribute('aria-label',`加一件${nm(c)}，佔背包 ${CATS[c].s*10}%${n?`，已點 ${n} 件`:''}`);
   }
-  $('barv').textContent='$ '+fmt(total);
-  $('barf').textContent=plan.bags.map(b=>b.reduce((a,x)=>a+x.size,0)*10+'%').join(' · ');
-  last={plan,total,useS,pos};
+  const bagOf=new Map();r.plan.bags.forEach((b,k)=>b.forEach(x=>bagOf.set(x.id,k+1)));
+  edit();list(bagOf);result(r);
 };
-const renderList=()=>{$('items').innerHTML=st.items.map((i,n)=>rowHTML(i,n+1)).join('');sync();run()};
-const upd=()=>{save();run()};
+// re-rendering replaces buttons, so put keyboard focus back on the one with the same key
+const keep=f=>{const a=document.activeElement,k=a&&a.dataset?a.dataset.key:'';f();if(k){const el=document.querySelector(`[data-key="${k}"]`);if(el&&el!==document.activeElement)el.focus({preventScroll:true})}};
+const upd=()=>{save();keep(render)};
+const show=()=>$('ed').scrollIntoView({block:'nearest',behavior:smooth()});
 let undo=null,ut=0;
 const snap=msg=>{undo=JSON.stringify({items:st.items,ex:st.ex});$('undomsg').textContent=msg;$('undobar').hidden=false;clearTimeout(ut);ut=setTimeout(()=>{$('undobar').hidden=true},15000)};
-const mine=()=>{if(st.ex){snap('已清掉範例。');st.items=[];st.ex=false}};
-const find=e=>{const r=e.target.closest('.item');return r&&st.items.find(i=>i.id===r.dataset.id)};
-const box=$('items');
-box.addEventListener('input',e=>{const i=find(e),k=e.target.dataset.k;if(!i)return;if(k==='name')i.name=e.target.value;else if(k==='v')i.v=num(e.target.value);else return;if(st.ex){st.ex=false;sync()}upd()});
-box.addEventListener('click',e=>{
-  const b=e.target.closest('button'),i=b&&find(e);if(!i)return;const k=b.dataset.k;
-  if(k==='size'){i.size=+b.dataset.s;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',String(x===b))}
-  else if(k==='star'||k==='two'){i[k]=!i[k];b.setAttribute('aria-pressed',String(i[k]))}
-  else if(k==='del'){snap(`已刪除「${nm(i)}」。`);st.items=st.items.filter(x=>x!==i);st.ex=false;save();renderList();return}
+const clearEx=()=>{if(st.ex){snap('已清掉範例。');st.items=[];st.ex=false;sel=null}};
+const add=e=>{const b=e.target.closest('.cat');if(!b)return;clearEx();const i={id:nid(),c:b.dataset.c,v:null,star:false};st.items.push(i);sel=i.id;upd();show()};
+$('cats').addEventListener('click',add);
+$('ups').addEventListener('click',add);
+$('ed').addEventListener('click',e=>{
+  const b=e.target.closest('button'),i=st.items.find(x=>x.id===sel);if(!b||!i)return;
+  const a=b.dataset.act;
+  if(a==='v')i.v=+b.dataset.v;
+  else if(a==='d')i.v=Math.max(500,(i.v==null?CATS[i.c].def:i.v)+ +b.dataset.d);
+  else if(a==='star')i.star=!i.star;
+  else if(a==='del'){const n=st.items.indexOf(i);snap(`已刪除第 ${n+1} 件。`);st.items.splice(n,1);sel=(st.items[n]||st.items[n-1]||{}).id||null}
   else return;
-  if(st.ex){st.ex=false;sync()}upd();
+  st.ex=false;upd();
 });
-box.addEventListener('focusout',e=>{if(e.target.dataset.k!=='v')return;const i=find(e);if(i)e.target.value=i.v?fmt(i.v):''});
-$('add').addEventListener('click',()=>{mine();const i={id:nid(),name:'',size:1,v:0,star:false,two:false};st.items.push(i);save();renderList();const el=$('n-'+i.id);el.focus();el.scrollIntoView({block:'center'})});
-$('clear').addEventListener('click',()=>{if(!st.items.length)return;snap('已清空全部。');st.items=[];st.ex=false;save();renderList()});
-$('clear2').addEventListener('click',()=>{mine();save();renderList();$('add').focus()});
-$('loadex').addEventListener('click',()=>{snap('已換成範例。');st.items=example();st.ex=true;save();renderList()});
-$('undo').addEventListener('click',()=>{if(!undo)return;const u=JSON.parse(undo);st.items=u.items;st.ex=u.ex;undo=null;$('undobar').hidden=true;save();renderList()});
-$('players').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.p=+b.dataset.p;sync();upd()});
-$('diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.hard=b.dataset.h==='1';sync();upd()});
+$('picked').addEventListener('click',e=>{const b=e.target.closest('.pi');if(!b)return;sel=b.dataset.id;keep(render);show()});
+$('players').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.p=+b.dataset.p;upd()});
+$('diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.hard=b.dataset.h==='1';upd()});
 $('elite').addEventListener('change',e=>{st.elite=e.target.checked;upd()});
+$('clear').addEventListener('click',()=>{if(!st.items.length)return;snap('已清空。');st.items=[];st.ex=false;sel=null;upd()});
+$('clear2').addEventListener('click',()=>{clearEx();upd()});
+const loadEx=()=>{if(st.items.length&&!st.ex)snap('已換成範例。');st.items=example();st.ex=true;sel=null;upd()};
+$('loadex').addEventListener('click',loadEx);
+$('loadex2').addEventListener('click',loadEx);
+$('undo').addEventListener('click',()=>{if(!undo)return;const u=JSON.parse(undo);st.items=u.items;st.ex=u.ex;undo=null;$('undobar').hidden=true;sel=st.items.length&&!st.ex?st.items[st.items.length-1].id:null;upd()});
+$('go').addEventListener('click',()=>$('res').scrollIntoView({behavior:smooth(),block:'start'}));
 $('copy').addEventListener('click',async()=>{
-  const t=`科茲中心豪劫背包（${st.hard?'困難':'普通'}・${st.p} 人）\n`+last.plan.bags.map((b,k)=>`第 ${k+1} 人：`+([...b].sort((p,q)=>last.pos.get(p.id)-last.pos.get(q.id)).map(x=>`${x.star?'★':''}${nm(x)} ${fmt(x.v)}`).join('、')||'空的')).join('\n')+`\n合計 $${fmt(last.total)}${last.useS?'（含獎金）':''}`;
+  const r=last,rough=r.plan.bags.some(b=>b.some(x=>!x.set));
+  const t=`科茲中心豪劫（${st.hard?'困難':'普通'}・${st.p} 人）\n`+r.plan.bags.map((b,k)=>`第 ${k+1} 人：`+(groups(b).map(({x,n})=>`${x.star?'★':''}${nm(x.c)}${n>1?'×'+n:''} ${vtext(x,n)}`).join('、')||'空的')).join('\n')+`\n合計 ${rough?'約 ':''}$${fmt(r.total)}${r.useS?'（含獎金）':''}`;
   try{await navigator.clipboard.writeText(t);$('copied').textContent='已複製';$('out').hidden=true}
   catch(e){$('copied').textContent='瀏覽器擋了複製，請手動選取下面的文字';$('out').textContent=t;$('out').hidden=false}
   setTimeout(()=>{$('copied').textContent=''},3000);
 });
-renderList();
+render();
 }
 </script>
 </body>
