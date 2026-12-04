@@ -109,7 +109,7 @@ pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px
 <body>
 <header class="band head"><div class="in">
 <h1>科茲中心豪劫<br>背包計算器</h1>
-<p class="lead">照規劃板把物品一件一件填進來，馬上算出背包怎麼裝最值錢，以及星標值不值得拿。</p>
+<p class="lead">把偵查時拍到的物品一件一件填進來，馬上算出背包怎麼裝最值錢，以及星標值不值得拿。</p>
 </div></header>
 <main class="band"><div class="in app">
 <section class="res">
@@ -127,8 +127,9 @@ pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px
 <div class="bar"><span>最優</span><b class="num" id="barv"></b><span class="num" id="barf"></span></div>
 <ol class="how">
 <li>選人數和難度。</li>
-<li>照規劃板，每件物品按「＋ 新增一件」，選它佔背包幾 %，再填金額。</li>
-<li>有星標的按「★ 星標」。放在樓上、要兩個人才開得了鐵捲門那間的，按「要兩人」。</li>
+<li>偵查時每拍一件物品，畫面左下角會跳出它的名稱和金額（<a href="https://www.gtaboom.com/kortz-center-heist-complete-scope-out-guide-d88b#secondary-targets" target="_blank" rel="noopener">看實際截圖，英文版</a>）。規劃板上只有總額，看不到每件的金額。</li>
+<li>每件物品按「＋ 新增一件」，填金額，再選它佔背包幾 %：畫 50%，直立玻璃櫃裡的 30%，生育女神像、彩蛋、隕石碎片 20%，戒指、手環 10%（<a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7#secondary-loot-locations" target="_blank" rel="noopener">看實際截圖</a>）。</li>
+<li>拍到買家要的物品時，左上角會多跳一則「買家要求」的通知，物品上方的標記也是金色的：這種按「★ 星標」。放在樓上、要兩個人才開得了鐵捲門那間的，按「要兩人」。</li>
 <li>看答案：物品右上角出現 1、2 的就是要拿的，數字是第幾個人的背包。</li>
 </ol>
 <p class="hint">主目標畫不佔背包，不用加。沒做玻璃切割器前置的話，玻璃櫃裡的東西也不用加。</p>
@@ -137,14 +138,14 @@ pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px
 <div class="grp"><span class="lab" id="ld">難度</span><div class="seg" id="diff" role="group" aria-labelledby="ld"><button type="button" data-h="0">普通</button><button type="button" data-h="1">困難</button></div></div>
 <label class="chk"><input type="checkbox" id="elite">算進菁英挑戰獎金（<span id="eamt">5 萬</span>）</label>
 </div>
-<p class="exl" id="exline">下面是範例：一場真實偵查的規劃板（2026 年 7 月上線第一週，普通模式）。名稱是從英文翻的，遊戲裡的寫法可能不同；星標是示範用的。<button class="lnk" id="clear2" type="button">清空範例，開始填我的</button></p>
+<p class="exl" id="exline">下面是範例：一場真實偵查拍到的物品（2026 年 7 月上線第一週，普通模式）。名稱是從英文翻的，遊戲裡的寫法可能不同；星標是示範用的。<button class="lnk" id="clear2" type="button">清空範例，開始填我的</button></p>
 <div class="list" id="items"></div>
 <p class="undo" id="undobar" hidden><span id="undomsg"></span><button class="lnk" id="undo" type="button">復原</button></p>
 <div class="acts"><button class="btn add" id="add" type="button">＋ 新增一件</button><button class="btn ghost" id="clear" type="button">清空全部</button><button class="btn ghost" id="loadex" type="button">載入範例</button></div>
 </section>
 </div></main>
 <footer class="band foot"><div class="in">
-<p>背包佔比與金額範圍參考 <a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7">GTABoom 的次要目標指南</a>（英文網站，2026 年 8 月）；範例的物品與金額取自 <a href="https://beebom.com/gta-online-kortz-center-heist-targets/">Beebom 記錄的規劃板</a>（英文網站，2026 年 7 月），金庫裡標價 75–85 萬的四幅畫後來的實測都沒出現這種價格，所以沒有放進來。星標獎金與菁英挑戰獎金：普通各 5 萬，困難各 10 萬。</p>
+<p>背包佔比與金額範圍參考 <a href="https://www.gtaboom.com/gta-online-kortz-center-heist-secondary-loot-payouts-bag-capacity-and-the-best-items-to-steal-6ee7">GTABoom 的次要目標指南</a>（英文網站，2026 年 8 月）；範例的物品與金額取自 <a href="https://beebom.com/gta-online-kortz-center-heist-targets/">Beebom 記錄的偵查結果</a>（英文網站，2026 年 7 月），金庫裡標價 75–85 萬的四幅畫後來的實測都沒出現這種價格，所以沒有放進來。星標獎金與菁英挑戰獎金：普通各 5 萬，困難各 10 萬。</p>
 </div></footer>
 <script>
 {
@@ -215,7 +216,7 @@ const run=()=>{
   const bb=st.hard?100000:50000,be=st.elite?bb:0,bt=sp?sp.v+bb+be:-1,useS=!!sp&&bt>=free.v,plan=useS?sp:free,total=useS?bt:free.v;
   $('total').innerHTML=`<small>$</small>${fmt(total)}`;
   $('brk').textContent=useS?`背包 ${fmt(sp.v)} ＋ 星標獎金 ${fmt(bb)}${be?` ＋ 菁英挑戰 ${fmt(be)}`:''}`:items.length?'全部是背包裡的物品，沒有獎金':'';
-  $('cmp').textContent=!st.items.length?'還沒有物品。照規劃板按「＋ 新增一件」開始填。':!stars.length?'沒有標星標的物品，上面是只挑最值錢的拿法。':!sp?'上面是不管星標、只挑最值錢的拿法。':useS?`拿齊星標比只挑最值錢的（${fmt(free.v)}）多 ${fmt(bt-free.v)}，所以星標物品先拿，剩下的空間照價值塞滿。`:`拿齊星標總共 ${fmt(bt)}，比只挑最值錢的少 ${fmt(free.v-bt)}，這局不值得為星標犧牲背包${st.elite?'':'；打得到菁英挑戰的話，勾選「算進菁英挑戰獎金」再比一次'}。`;
+  $('cmp').textContent=!st.items.length?'還沒有物品。把偵查拍到的物品按「＋ 新增一件」開始填。':!stars.length?'沒有標星標的物品，上面是只挑最值錢的拿法。':!sp?'上面是不管星標、只挑最值錢的拿法。':useS?`拿齊星標比只挑最值錢的（${fmt(free.v)}）多 ${fmt(bt-free.v)}，所以星標物品先拿，剩下的空間照價值塞滿。`:`拿齊星標總共 ${fmt(bt)}，比只挑最值錢的少 ${fmt(free.v-bt)}，這局不值得為星標犧牲背包${st.elite?'':'；打得到菁英挑戰的話，勾選「算進菁英挑戰獎金」再比一次'}。`;
   $('warn').textContent=warn;$('warn').hidden=!warn;
   const pos=new Map(st.items.map((i,n)=>[i.id,n]));
   const ns=plan.bags.map(b=>b.map(x=>x.id).sort().join()).join('|');
