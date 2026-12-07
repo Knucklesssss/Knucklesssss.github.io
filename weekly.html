@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA 每週必打清單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* VOICE everyday tool for a heist crew: plain words, money first, nothing to type
+   IDEA the crew's weekly job sheet: each row is a finale cleared once after the Thursday reset, stamped cash green when done
+   PICTURE the sheet itself, under a strip with one cell per job that turns green as the week fills
+   COLOUR white ground (night #151412), travertine #ddd5c5 header band, ink #1c1b19, cash green #1d7f46 for payouts and done
+   TYPE Barlow Condensed 700 for figures and the count + Noto Sans TC for words, same as the bag calculator
+   LAYOUT phone: header band (title, week, strip), then one column of groups; laptop: crew jobs left, solo jobs, Cayo and extras right */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151412);--ink:light-dark(#1c1b19,#eeeae2);--mut:light-dark(#5d584f,#aaa498);--stone:light-dark(#ddd5c5,#2a2620);--line:light-dark(#d3ccbf,#3d3830);--cash:light-dark(#1d7f46,#58c98a);--pick:light-dark(#f2ede3,#211e19)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.num{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(22px,4vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.head{background:var(--stone)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:900;margin:0 0 10px}
+.lead{margin:0;font-size:16px;max-width:62ch}
+.week{margin:4px 0 0;font-size:15px}
+.meter{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:18px}
+.count{margin:0;font-size:44px;font-weight:700;line-height:1;white-space:nowrap}
+.count small{font-size:20px;font-weight:600;color:var(--mut);margin-left:2px}
+.cells{flex:1 1 240px;display:flex;gap:3px;height:20px}
+.cells i{flex:1;border-radius:3px;background:color-mix(in srgb,var(--ink) 24%,transparent)}
+.cells i.gap{margin-left:8px}
+.cells i.on{background:var(--cash)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px}
+.btn{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--cash);outline-offset:2px}
+.btn.arm{background:var(--ink);color:var(--bg)}
+.msg{font-size:15px}
+.key{margin:0 0 18px;font-size:15px;color:var(--mut)}
+.cols{display:grid;gap:30px clamp(28px,4vw,56px)}
+@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.grp+.grp{margin-top:28px}
+.grp h2{margin:0;font-size:20px;font-weight:900;line-height:1.3}
+.sub{margin:2px 0 8px;font-size:14px;color:var(--mut)}
+.job{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 14px;min-height:64px;padding:10px 4px;border-top:1.5px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.job:last-child{border-bottom:1.5px solid var(--line)}
+.job:hover{background:var(--pick)}
+.job input{width:28px;height:28px;margin:0;accent-color:var(--cash);cursor:pointer}
+.job input:focus-visible{outline:3px solid var(--cash);outline-offset:3px}
+.what b{display:block;font-size:18px;line-height:1.3;font-weight:900}
+.what small{display:block;font-size:14px;line-height:1.45;color:var(--mut)}
+.tag{display:inline-block;margin-right:6px;padding:0 6px;border:1.5px solid var(--ink);border-radius:6px;color:var(--ink);font-style:normal;font-weight:700;font-size:13px;line-height:1.45;white-space:nowrap}
+.pay{text-align:right;white-space:nowrap}
+.pay b{display:block;font-size:24px;line-height:1.1;font-weight:700;color:var(--cash)}
+.pay small{display:block;font-size:14px;color:var(--mut)}
+.job.done .what b{color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
+.job.done .pay b{color:var(--mut)}
+.more{margin:8px 0 0;padding-left:1.2em}
+.more li{margin:4px 0}
+.foot{background:var(--stone);font-size:14px}
+.foot p{margin:0 0 8px;max-width:75ch}
+.foot ul{margin:0;padding-left:1.2em}
+@media(max-width:600px){.count{font-size:36px}.pay b{font-size:21px}.job{gap:2px 10px}}
+@media(prefers-reduced-motion:no-preference){.cells i{transition:background-color .25s}}
+</style>
+</head>
+<body>
+<header class="band head">
+  <div class="in">
+    <h1>每週必打清單</h1>
+    <p class="lead">每週四重置後，下面每一項各打一次：同一週打的第一次報酬比較高，之後再打就變少。</p>
+    <p class="week" id="week"></p>
+    <div class="meter">
+      <p class="count num" aria-live="polite"><span id="n">0</span><small id="of"></small></p>
+      <div class="cells" id="cells" aria-hidden="true"></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="clr" type="button">全部清空</button>
+      <span class="msg" id="msg" role="status"></span>
+      <button class="btn" id="undo" type="button" hidden>復原</button>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="in">
+    <p class="key">大字是每週第一次、小字是同一週再打，都是整場的總報酬，劫案由全隊照分成比例分。</p>
+    <div class="cols" id="cols"></div>
+  </div>
+</main>
+
+<footer class="band foot">
+  <div class="in">
+    <p>每週四 10:00 UTC 重置（台灣、香港是傍晚 6 點）。打勾只存在這台裝置的瀏覽器裡，換手機或電腦不會同步。</p>
+    <p>Rockstar 的說明是：隊長這週還沒打過那一關，全隊都拿加成。所以換一個這週還沒當過隊長的人來開，也許能再拿一次，但沒找到實測。</p>
+    <p>金額整理於 2026 年 12 月，Rockstar 改版後可能會變。資料來源（英文網站）：</p>
+    <ul>
+      <li><a target="_blank" rel="noopener" href="https://www.gtabase.com/gta-online/jobs/heists/">GTA BASE：每週第一次和之後的報酬</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.gtaboom.com/gta-heist-payouts-complete-list-7c7f">GTA BOOM：劫案報酬總表</a></li>
+      <li><a target="_blank" rel="noopener" href="https://www.gtaboom.com/cayo-perico-heist-payout-list-cooldowns-bonus-payouts-and-all-targets-035d">GTA BOOM：佩里克島每週目標機率</a></li>
+      <li><a href="https://timesaver.gg/blog/gta-online-best-heists-ranked-2026">Timesaver：Rockstar 對每週加成的說明</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+{
+const G=[
+  {t:'先看這週活動',side:0,items:[
+    {id:'news',n:'看 Rockstar 每週公告',s:'這週哪些活動 2 倍、3 倍，每週挑戰是什麼'}],
+   after:'<p class="sub"><a href="https://www.rockstargames.com/tw/newswire" target="_blank" rel="noopener">打開 Rockstar 新聞放送</a>（中文），看「GTA 線上模式」最新一篇。</p>'},
+  {t:'要湊人',side:0,sub:'原版劫案除了弗利卡銀行是 2 人，其他都要剛好 4 人。',items:[
+    {id:'casino',n:'鑽石賭場',p:'2–4 人',s:'困難。金額看金庫是現金、藝術品還是黃金',a:'303–370 萬',b:'之後 163–199 萬'},
+    {id:'dd3',n:'末日第三幕',p:'2–4 人',s:'困難',a:'247 萬',b:'之後 203 萬'},
+    {id:'dd2',n:'末日第二幕',p:'2–4 人',s:'困難',a:'196 萬',b:'之後 160 萬'},
+    {id:'dd1',n:'末日第一幕',p:'2–4 人',s:'困難',a:'134 萬',b:'之後 110 萬'},
+    {id:'pac',n:'太平洋標準',p:'4 人',s:'困難',a:'281 萬',b:'之後 188 萬'},
+    {id:'hum',n:'人道實驗室',p:'4 人',s:'困難',a:'177 萬',b:'之後 118 萬'},
+    {id:'ser',n:'A 輪融資',p:'4 人',s:'困難',a:'133 萬',b:'之後 88 萬'},
+    {id:'pri',n:'越獄',p:'4 人',s:'困難',a:'131 萬',b:'之後 87.5 萬'},
+    {id:'fle',n:'弗利卡銀行',p:'2 人',s:'困難',a:'38 萬',b:'之後 25 萬'}]},
+  {t:'一個人也能打',side:1,items:[
+    {id:'kortz',n:'科茲中心',p:'1–4 人',s:'每週第一次賣畫的價錢',a:'127–193 萬',b:'之後 31–48 萬'},
+    {id:'titan',n:'泰坦差事',p:'1–4 人',s:'奧斯卡古茲曼的最後一關，困難',a:'113 萬',b:'之後 75 萬'},
+    {id:'dre',n:'別惹得瑞',p:'1–4 人',s:'得瑞的 VIP 合約',a:'110 萬',b:'之後 90 萬'},
+    {id:'knoway',n:'KnoWay Out',p:'1–4 人',s:'Avi 的任務，困難',a:'68 萬',b:'之後 37 萬'},
+    {id:'cluck',n:'咯咯鈴農場突襲',p:'1–4 人',s:'這是隊長拿的，隊員只拿約 4 萬',a:'60 萬',b:'之後 40 萬'}]},
+  {t:'佩里克島',side:1,sub:'沒有「第一次多給錢」，差在抽到的主目標。',items:[
+    {id:'cayo',n:'重置後先打一次',p:'1–4 人',s:'第一次偵察不會抽到龍舌蘭，粉紅鑽石有 20%；同一週再偵察，八成是龍舌蘭。金額是困難主目標，不含副目標',a:'62–100 萬',b:'之後多半 44 萬'}]},
+  {t:'有空再打',side:1,sub:'同一週重複打，報酬不會變少。',items:[],
+   after:'<ul class="more"><li>改裝廠合約（要有改裝廠）</li><li>這週有加倍的活動</li></ul>'}
+];
+const ALL=G.flatMap(g=>g.items),K='gta-weekly-v1',DAY=864e5,WEEK=7*DAY,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// the most recent Thursday 10:00 UTC at or before t
+const start=t=>{const d=new Date(t);let s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),10);s-=((new Date(s).getUTCDay()+3)%7)*DAY;return s>t?s-WEEK:s};
+const two=x=>String(x).padStart(2,'0');
+const when=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）${two(d.getHours())}:${two(d.getMinutes())}`};
+const left=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d} 天 ${h} 小時`:h?`${h} 小時 ${m%60} 分`:`${m%60} 分`};
+
+let st={w:0,d:[]},canSave=true,prev=null,armT=0;
+try{const v=JSON.parse(localStorage.getItem(K));if(v&&typeof v.w==='number'&&Array.isArray(v.d))st=v}catch(e){canSave=false}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){canSave=false}};
+const say=(t,undo)=>{$('msg').textContent=t;$('undo').hidden=!undo};
+
+const row=i=>`<label class="job" data-id="${i.id}"><input type="checkbox" id="j-${i.id}" data-id="${i.id}">`
+  +`<span class="what"><b>${esc(i.n)}</b><small>${i.p?`<i class="tag">${esc(i.p)}</i>`:''}${esc(i.s)}</small></span>`
+  +`<span class="pay num">${i.a?`<b>${esc(i.a)}</b><small>${esc(i.b)}</small>`:''}</span></label>`;
+const grp=g=>`<section class="grp"><h2>${esc(g.t)}</h2>${g.sub?`<p class="sub">${esc(g.sub)}</p>`:''}<div>${g.items.map(row).join('')}</div>${g.after||''}</section>`;
+$('cols').innerHTML=[0,1].map(s=>`<div>${G.filter(g=>g.side===s).map(grp).join('')}</div>`).join('');
+$('cells').innerHTML=G.map((g,k)=>g.items.map((i,j)=>`<i data-id="${i.id}"${k&&!j?' class="gap"':''}></i>`).join('')).join('');
+$('of').textContent=`／${ALL.length} 項完成`;
+
+const paint=()=>{
+  const on=new Set(st.d);
+  for(const el of document.querySelectorAll('.job')){const x=on.has(el.dataset.id);el.classList.toggle('done',x);el.querySelector('input').checked=x}
+  for(const c of $('cells').children)c.classList.toggle('on',on.has(c.dataset.id));
+  $('n').textContent=ALL.filter(i=>on.has(i.id)).length;
+};
+// a new weekly period clears the ticks
+const roll=()=>{
+  const now=Date.now(),w=start(now);
+  if(st.w!==w){const had=st.w&&st.d.length;st={w,d:[]};save();paint();if(had)say(`新的一週開始了，上週的打勾已清空。`,false)}
+  $('week').textContent=`這週：${when(w)} 到 ${when(w+WEEK)}，還剩 ${left(w+WEEK-now)}，到時打勾會自動清空。`;
+  if(!canSave)$('week').textContent+='這個瀏覽器不能存資料，關掉頁面打勾就不見了。';
+};
+
+document.addEventListener('change',e=>{
+  const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+  st.d=st.d.filter(x=>x!==id);if(e.target.checked)st.d.push(id);
+  save();paint();if(!$('undo').hidden)say('',false);
+});
+const disarm=()=>{clearTimeout(armT);$('clr').classList.remove('arm');$('clr').textContent='全部清空'};
+$('clr').addEventListener('click',()=>{
+  if(!st.d.length){say('現在沒有打勾的項目。',false);return}
+  if(!$('clr').classList.contains('arm')){$('clr').classList.add('arm');$('clr').textContent='再按一次清空';armT=setTimeout(disarm,4000);return}
+  disarm();prev=st.d.slice();st.d=[];save();paint();say(`已清空 ${prev.length} 項。`,true);
+});
+$('undo').addEventListener('click',()=>{if(prev){st.d=prev;prev=null;save();paint()}say('',false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)roll()});
+setInterval(roll,3e4);
+roll();paint();
+}
+</script>
+</body>
+</html>
